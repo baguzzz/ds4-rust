@@ -178,11 +178,24 @@ public class MainActivity extends AppCompatActivity
         btnAirMouse.setOnClickListener(v -> toggleAirMouse());
 
         touchpad.setOnTouchpadListener((dx, dy) -> {
-            // Touchpad selalu mengirim gerakan,
-            // baik Air Mouse ON maupun OFF.
             connectionManager.sendData(
                     dx,
                     dy,
+                    mouseButtons,
+                    0
+            );
+        });
+
+        touchpad.setOnClickListener(v -> {
+            connectionManager.sendData(
+                    0,
+                    0,
+                    mouseButtons | LEFT_BUTTON,
+                    0
+            );
+            connectionManager.sendData(
+                    0,
+                    0,
                     mouseButtons,
                     0
             );
