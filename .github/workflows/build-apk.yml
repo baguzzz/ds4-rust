@@ -2,17 +2,9 @@ name: Build BT Mouse APK with Rust
 
 on:
   push:
-    branches: [main]
-    paths:
-      - 'rust/**'
-      - 'bt-mouse-appp/**'
-      - '.github/workflows/build-apk.yml'
+    branches: ["main"]
   pull_request:
-    branches: [main]
-    paths:
-      - 'rust/**'
-      - 'bt-mouse-appp/**'
-      - '.github/workflows/build-apk.yml'
+    branches: ["main"]
   workflow_dispatch:
 
 jobs:
@@ -27,35 +19,56 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
-      - name: Set up Android SDK and install NDK
+      - name: Set up Android SDK and NDK
         shell: bash
         run: |
           set -euo pipefail
+
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
+
           if [[ -z "$SDKMANAGER" ]]; then
-            echo "sdkmanager not found under $SDK_ROOT/cmdline-tools" >&2
+            echo "sdkmanager tidak ditemukan di $SDK_ROOT/cmdline-tools" >&2
             exit 1
           fi
 
-          yes | "$SDKMANAGER" --licenses >/dev/null
+          set +e
+          yes y | "$SDKMANAGER" --licenses >/dev/null
+          LICENSE_STATUS=(("${PIPESTATUS[@]}"))
+          set -e
+
+          SDKMANAGER_STATUS="${LICENSE_STATUS[1]}"
+          if [[ "$SDKMANAGER_STATUS" -ne 0 && "$SDKMANAGER_STATUS" -ne 141 ]]; then
+            echo "Gagal menerima lisensi Android: exit $SDKMANAGER_STATUS" >&2
+            exit "$SDKMANAGER_STATUS"
+          fi
+
           "$SDKMANAGER" --install \
-            'platform-tools' \
-            'platforms;android-34' \
-            'build-tools;34.0.0' \
-            'ndk;25.2.9519653'
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "ndk;25.2.9519653"
+
+          NDK_PATH="$SDK_ROOT/ndk/25.2.9519653"
+
+          if [[ ! -d "$NDK_PATH" ]]; then
+            echo "NDK tidak ditemukan di $NDK_PATH" >&2
+            exit 1
+          fi
 
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/25.2.9519653" >> "$GITHUB_ENV"
-          echo "NDK_HOME=$SDK_ROOT/ndk/25.2.9519653" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$NDK_PATH" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$NDK_PATH" >> "$GITHUB_ENV"
 
-      - name: Set up Rust for Android
+          echo "NDK siap: $NDK_PATH"
+
+      - name: Set up Rust Android targets
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
@@ -68,7 +81,17 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.2'
+          gradle-version: "8.2"
+
+      - name: Build Rust libraries
+        working-directory: rust
+        run: |
+          cargo ndk \
+            -t arm64-v8a \
+            -t armeabi-v7a \
+            -t x86_64 \
+            -o ../bt-mouse-appp/src/main/jniLibs \
+            build --release
 
       - name: Build release APK
         run: gradle --no-daemon -p bt-mouse-appp assembleRelease --stacktrace
