@@ -20,14 +20,32 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Setup Android NDK via sdkmanager
+      # Deteksi & Install NDK secara robust
+      - name: Setup Android NDK
         run: |
-          SDKMANAGER=
+          ANDROID_SDK="/usr/local/lib/android/sdk"
+          echo "Android SDK Path: "
+
+          SDKMANAGER="/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -f "" ]; then
+            SDKMANAGER=
+          fi
+
           echo "Found sdkmanager at: "
-          yes |  --licenses || true
-           "ndk;25.2.9519653"
+
+          if [ -n "" ] && [ -f "" ]; then
+            yes | "" --licenses || true
+            "" "ndk;25.2.9519653" || true
+          fi
+
+          # Deteksi folder NDK yang terpasang
           NDK_PATH=
-          echo "NDK installed at: "
+
+          if [ -z "" ]; then
+            NDK_PATH=
+          fi
+
+          echo "NDK Path: "
           echo "ANDROID_NDK_HOME=" >> 
           echo "NDK_HOME=" >> 
 
