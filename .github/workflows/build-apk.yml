@@ -36,7 +36,7 @@ jobs:
 
           set +e
           yes y | "$SDKMANAGER" --licenses >/dev/null
-          LICENSE_STATUS=(("${PIPESTATUS[@]}"))
+          LICENSE_STATUS=("${PIPESTATUS[@]}")
           set -e
 
           SDKMANAGER_STATUS="${LICENSE_STATUS[1]}"
