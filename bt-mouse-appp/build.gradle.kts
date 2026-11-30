@@ -18,6 +18,14 @@ android {
             abiFilters.addAll(setOf("arm64-v8a", "armeabi-v7a", "x86_64"))
         }
     }
+compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
 }
 
 val buildRust = tasks.register<Exec>("buildRust") {
