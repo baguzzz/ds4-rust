@@ -20,34 +20,14 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      # Deteksi & Install NDK secara robust
-      - name: Setup Android NDK
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android NDK
         run: |
-          ANDROID_SDK="/usr/local/lib/android/sdk"
-          echo "Android SDK Path: "
-
-          SDKMANAGER="/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -f "" ]; then
-            SDKMANAGER=
-          fi
-
-          echo "Found sdkmanager at: "
-
-          if [ -n "" ] && [ -f "" ]; then
-            yes | "" --licenses || true
-            "" "ndk;25.2.9519653" || true
-          fi
-
-          # Deteksi folder NDK yang terpasang
-          NDK_PATH=
-
-          if [ -z "" ]; then
-            NDK_PATH=
-          fi
-
-          echo "NDK Path: "
-          echo "ANDROID_NDK_HOME=" >> 
-          echo "NDK_HOME=" >> 
+          sdkmanager "ndk;25.2.9519653"
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/25.2.9519653" >> "$GITHUB_ENV"
+          echo "NDK_HOME=${ANDROID_HOME}/ndk/25.2.9519653" >> "$GITHUB_ENV"
 
       - name: Setup Rust Toolchain & Android Targets
         uses: dtolnay/rust-toolchain@stable
