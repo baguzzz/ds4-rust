@@ -22,10 +22,14 @@ jobs:
 
       - name: Setup Android NDK via sdkmanager
         run: |
-          yes | /cmdline-tools/latest/bin/sdkmanager --licenses || true
-          /cmdline-tools/latest/bin/sdkmanager "ndk;25.2.9519653"
-          echo "ANDROID_NDK_HOME=/ndk/25.2.9519653" >> 
-          echo "NDK_HOME=/ndk/25.2.9519653" >> 
+          SDKMANAGER=
+          echo "Found sdkmanager at: "
+          yes |  --licenses || true
+           "ndk;25.2.9519653"
+          NDK_PATH=
+          echo "NDK installed at: "
+          echo "ANDROID_NDK_HOME=" >> 
+          echo "NDK_HOME=" >> 
 
       - name: Setup Rust Toolchain & Android Targets
         uses: dtolnay/rust-toolchain@stable
