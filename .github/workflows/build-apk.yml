@@ -94,7 +94,7 @@ jobs:
             build --release
 
       - name: Build release APK
-        run: gradle --no-daemon -p bt-mouse-appp assembleRelease --stacktrace
+        run: gradle --no-daemon -p bt-mouse-appp assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
