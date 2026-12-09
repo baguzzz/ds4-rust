@@ -20,7 +20,7 @@ class BluetoothHidManager(private val context: Context) {
         "BT Mouse Rust",
         "Android Rust BT Mouse Controller",
         "Baguzzz",
-        BluetoothHidDevice.SUBCLASS_1_MOUSE,
+        BluetoothHidDevice.SUBCLASS1_MOUSE,
         byteArrayOf(
             0x05.toByte(), 0x01.toByte(),
             0x09.toByte(), 0x02.toByte(),
